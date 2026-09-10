@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User{
+  id              String      @id         @default(uuid())
+  email           String      @unique
+  passwordHash    String      
+  plan            String      @default("free")
+  creadAt         DateTime    @default(now()) 
+
+  transactions CreditTransaction[]
+  usageLogs UsageLog[]
+  conversations Conversation[]
+}
+
+model CreditTransaction{
+  id            String      @id   @default(uuid())
+  userId        String
+  amount        Int
+  type          String
+  createdAt     DateTime   @default(now())
+
+  user          User       @relation(fields: [userId], references: [id])
+}
+
+model UsageLog{
+  id                String    @id           @default(uuid())
+  requestId         String                  @default(uuid())
+  userId            String
+  provider          String
+  model             String
+  status            String
+  latencyMs         Int?
+  tokensInput       Int?
+  tokensOutput       Int?
+  creditsConsumed   Int
+  errorCode         String?
+  costEstime        Float?
+  createdAt         DateTime  @default(now())
+
+  user              User      @relation(fields: [userId], references:[id])
+}
+
+model Conversation {
+      id              String          @id       @default(uuid())
+      userId          String
+      titre           String?
+      createdAt       DateTime        @default(now())
+
+      user            User            @relation(fields: [userId], references: [id])
+      messages        Message[]
+}
+
+model Message{
+      id                String            @id       @default(uuid())
+      conversationId    String
+      role              String
+      contenu           String
+      creadAt           DateTime         @default(now())
+
+      conversation      Conversation     @relation(fields: [conversationId], references: [id])
+}
